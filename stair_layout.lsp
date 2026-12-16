@@ -1,0 +1,22 @@
+;; Lay out a straight stair flight and calculate its slope and going.
+(defun c:STAIRCALC (/ base width rise count going i x y p)
+  (setq base (getpoint "\nBottom-left stair point: "))
+  (if base (setq width (getdist base "\nTotal horizontal run: ")))
+  (if base (setq rise (getdist "\nTotal vertical rise: ")))
+  (if (and width (> width 0.0)) (setq count (getint "\nNumber of risers: ")))
+  (if (and count (< count 1)) (setq count nil))
+  (if (and base width rise count (> width 0.0) (> rise 0.0))
+    (progn
+      (setq going (/ width count) i 0)
+      (princ (strcat "\nRise per step=" (rtos (/ rise count) 2 3)
+        " Going per step=" (rtos going 2 3)
+        " Slope angle=" (rtos (* 180.0 (/ (atan rise width) pi)) 2 2) " deg"))
+      (command "_.PLINE" base)
+      (repeat count
+        (setq x (+ (car base) (* (1+ i) going)) y (+ (cadr base) (* i (/ rise count))))
+        (command (list x y (if (caddr base) (caddr base) 0.0)))
+        (setq p (list x (+ (cadr base) (* (1+ i) (/ rise count))) (if (caddr base) (caddr base) 0.0)))
+        (command p) (setq i (1+ i)))
+      (command "")
+    )) (princ))
+(princ "\nLoaded STAIRCalC. Type STAIRCALC to calculate and draw.") (princ)
